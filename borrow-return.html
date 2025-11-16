@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibraryTech — Borrow / Return</title>
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+
+  /* Optional: Hover effect on table rows */
+  .table tbody tr:hover {
+    background-color: #f1f1f1;
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/img/logo.png" type="image/png">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="user-dashboard.html">
+      <img src="assets/img/logo.png" width="32" height="32" class="rounded">
+      <span class="fw-bold">LibraryTech</span>
+    </a>
+    <div class="ms-auto">
+      <a href="login.html" class="btn btn-outline-danger btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5">
+  <h2 class="mb-4 text-center">Borrow / Return Books</h2>
+
+  <!-- Search -->
+  <div class="row mb-3">
+    <div class="col-md-6 mx-auto">
+      <input type="text" id="searchInput" class="form-control" placeholder="Search books by title or author...">
+    </div>
+  </div>
+
+  <!-- Books Table -->
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th>Year</th>
+            <th>Quantity</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="booksTable"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer class="py-3 bg-white border-top mt-4">
+  <div class="container text-center small text-muted">
+    © <span id="year"></span> LibraryTech — Borrow / Return
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const booksTable = document.getElementById('booksTable');
+const searchInput = document.getElementById('searchInput');
+
+// Load books and borrowed data
+let books = JSON.parse(localStorage.getItem('books') || '[]');
+let borrowed = JSON.parse(localStorage.getItem('borrowed') || '[]');
+
+function loadBooks() {
+  books = JSON.parse(localStorage.getItem('books') || '[]');
+  borrowed = JSON.parse(localStorage.getItem('borrowed') || '[]');
+  booksTable.innerHTML = '';
+
+  books.forEach((book, index) => {
+    const isBorrowed = borrowed.find(b => b.title === book.title);
+    booksTable.innerHTML += `
+      <tr>
+        <td>${index+1}</td>
+        <td>${book.title}</td>
+        <td>${book.author}</td>
+        <td>${book.category}</td>
+        <td>${book.year}</td>
+        <td>${book.quantity}</td>
+        <td>
+          <button class="btn btn-sm btn-success me-1" onclick="borrowBook(${index})" ${book.quantity===0?'disabled':''}>Borrow</button>
+          <button class="btn btn-sm btn-warning" onclick="returnBook(${index})" ${!isBorrowed?'disabled':''}>Return</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// Borrow a book
+function borrowBook(index){
+  books = JSON.parse(localStorage.getItem('books') || '[]');
+  borrowed = JSON.parse(localStorage.getItem('borrowed') || '[]');
+
+  if(books[index].quantity > 0){
+    books[index].quantity--;
+    borrowed.push({title: books[index].title, author: books[index].author});
+    localStorage.setItem('books', JSON.stringify(books));
+    localStorage.setItem('borrowed', JSON.stringify(borrowed));
+    loadBooks();
+    alert(`You borrowed "${books[index].title}"`);
+  } else {
+    alert('Sorry, this book is not available.');
+  }
+}
+
+// Return a book
+function returnBook(index){
+  books = JSON.parse(localStorage.getItem('books') || '[]');
+  borrowed = JSON.parse(localStorage.getItem('borrowed') || '[]');
+
+  const borrowedIndex = borrowed.findIndex(b => b.title === books[index].title);
+  if(borrowedIndex !== -1){
+    books[index].quantity++;
+    borrowed.splice(borrowedIndex,1);
+    localStorage.setItem('books', JSON.stringify(books));
+    localStorage.setItem('borrowed', JSON.stringify(borrowed));
+    loadBooks();
+    alert(`You returned "${books[index].title}"`);
+  } else {
+    alert('You cannot return a book you did not borrow.');
+  }
+}
+
+// Search books
+searchInput.addEventListener('input', function(){
+  const filter = searchInput.value.toLowerCase();
+  const rows = booksTable.getElementsByTagName('tr');
+  Array.from(rows).forEach(row => {
+    const title = row.cells[1].textContent.toLowerCase();
+    const author = row.cells[2].textContent.toLowerCase();
+    row.style.display = (title.includes(filter) || author.includes(filter)) ? '' : 'none';
+  });
+});
+
+// Initialize
+loadBooks();
+</script>
+</body>
+</html>

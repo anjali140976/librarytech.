@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LibraryTech — Members</title>
+
+  <style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+
+  /* Optional: Hover effect on table rows */
+  .table tbody tr:hover {
+    background-color: #f1f1f1;
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png" type="image/png">
+</head>
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="admin-dashboard.html">
+      <img src="assets/img/logo.png" alt="LibraryTech logo" width="32" height="32" class="rounded">
+      <span class="fw-bold">LibraryTech</span>
+    </a>
+    <div class="ms-auto">
+      <a href="login.html" class="btn btn-outline-danger btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="container py-5">
+  <h2 class="mb-4 text-center">Library Members</h2>
+
+  <!-- Add Member Form -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <form id="memberForm">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <input type="text" id="memberName" class="form-control" placeholder="Full Name" required>
+        </div>
+        <div class="col-md-4">
+          <input type="email" id="memberEmail" class="form-control" placeholder="Email" required>
+        </div>
+        <div class="col-md-2">
+          <select id="memberRole" class="form-select">
+            <option>Student</option>
+            <option>Teacher</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col-md-2 d-grid">
+          <button type="submit" class="btn btn-success">Add Member</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Search -->
+  <div class="row mb-3">
+    <div class="col-md-6 mx-auto">
+      <input type="text" id="searchInput" class="form-control" placeholder="Search members...">
+    </div>
+  </div>
+
+  <!-- Members Table -->
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead class="table-primary">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Joined Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="membersTable">
+          <!-- Members dynamically injected here -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="py-3 bg-white border-top mt-4">
+  <div class="container text-center small text-muted">
+    © <span id="year"></span> LibraryTech — Member
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Inline JS -->
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const memberForm = document.getElementById('memberForm');
+const membersTable = document.getElementById('membersTable');
+const searchInput = document.getElementById('searchInput');
+
+let editIndex = null;
+
+// Load members from localStorage
+function loadMembers() {
+  let members = JSON.parse(localStorage.getItem('members') || '[]');
+  membersTable.innerHTML = '';
+  members.forEach((member, index) => {
+    membersTable.innerHTML += `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${member.name}</td>
+        <td>${member.email}</td>
+        <td>${member.role}</td>
+        <td>${member.joined}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" onclick="editMember(${index})">Edit</button>
+          <button class="btn btn-sm btn-outline-danger" onclick="removeMember(${index})">Remove</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+// Add or update member
+memberForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  let members = JSON.parse(localStorage.getItem('members') || '[]');
+
+  const member = {
+    name: document.getElementById('memberName').value,
+    email: document.getElementById('memberEmail').value,
+    role: document.getElementById('memberRole').value,
+    joined: new Date().toLocaleDateString()
+  };
+
+  if(editIndex !== null){
+    members[editIndex] = member;
+    editIndex = null;
+  } else {
+    members.push(member);
+  }
+
+  localStorage.setItem('members', JSON.stringify(members));
+  memberForm.reset();
+  loadMembers();
+});
+
+// Remove member
+function removeMember(index){
+  if(confirm("Are you sure you want to remove this member?")){
+    let members = JSON.parse(localStorage.getItem('members') || '[]');
+    members.splice(index, 1);
+    localStorage.setItem('members', JSON.stringify(members));
+    loadMembers();
+  }
+}
+
+// Edit member
+function editMember(index){
+  let members = JSON.parse(localStorage.getItem('members') || '[]');
+  const member = members[index];
+  document.getElementById('memberName').value = member.name;
+  document.getElementById('memberEmail').value = member.email;
+  document.getElementById('memberRole').value = member.role;
+  editIndex = index;
+}
+
+// Search members
+searchInput.addEventListener('input', function(){
+  const filter = searchInput.value.toLowerCase();
+  const rows = membersTable.getElementsByTagName('tr');
+  Array.from(rows).forEach(row => {
+    const name = row.cells[1].textContent.toLowerCase();
+    const email = row.cells[2].textContent.toLowerCase();
+    if(name.includes(filter) || email.includes(filter)){
+      row.style.display = '';
+    } else {
+      row.style.display = 'none';
+    }
+  });
+});
+
+// Initialize
+loadMembers();
+</script>
+</body>
+</html>

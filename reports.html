@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LibraryTech — Reports</title>
+
+  <style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+
+  /* Optional: Hover effect on table rows */
+  .table tbody tr:hover {
+    background-color: #f1f1f1;
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="icon" href="assets/img/logo.png" type="image/png">
+</head>
+<body class="bg-light">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="admin-dashboard.html">
+        <img src="assets/img/logo.png" alt="LibraryTech logo" width="32" height="32" class="rounded">
+        <span class="fw-bold">LibraryTech</span>
+      </a>
+      <div class="ms-auto">
+        <a href="login.html" class="btn btn-outline-danger btn-sm">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- REPORTS -->
+  <main class="container py-5">
+    <h2 class="mb-4 text-center">Library Reports</h2>
+
+    <div class="row g-4">
+      <!-- Borrowed Books Report -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-3">
+          <h5 class="mb-3">Borrowed Books</h5>
+          <p class="small text-muted">View books currently borrowed by members.</p>
+          <a href="borrow-return.html" class="btn btn-sm btn-primary">View Report</a>
+        </div>
+      </div>
+
+      <!-- User Activity Report -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-3">
+          <h5 class="mb-3">User Activity</h5>
+          <p class="small text-muted">Check member activity and borrowing trends.</p>
+          <a href="members.html" class="btn btn-sm btn-primary">View Report</a>
+        </div>
+      </div>
+
+      <!-- Inventory Report -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-3">
+          <h5 class="mb-3">Inventory</h5>
+          <p class="small text-muted">Overview of books available in the library.</p>
+          <a href="view-books.html" class="btn btn-sm btn-primary">View Report</a>
+        </div>
+      </div>
+
+      <!-- Overdue Report -->
+      <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-3">
+          <h5 class="mb-3">Overdue Books</h5>
+          <p class="small text-muted">Books not returned on time by members.</p>
+          <a href="borrow-return.html" class="btn btn-sm btn-primary">View Report</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-3 bg-white border-top mt-4">
+    <div class="container text-center small text-muted">
+      © <span id="year"></span> LibraryTech — Reports
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>

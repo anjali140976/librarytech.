@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibraryTech — Book Details</title>
+<style>
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+
+  /* Optional: Hover effect on table rows */
+  .table tbody tr:hover {
+    background-color: #f1f1f1;
+    transition: background-color 0.3s ease;
+  }
+</style>
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/img/logo.png" type="image/png">
+</head>
+<body class="bg-light">
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="browse-books.html">
+      <img src="assets/img/logo.png" width="32" height="32" class="rounded">
+      <span class="fw-bold">LibraryTech</span>
+    </a>
+    <div class="ms-auto">
+      <a href="login.html" class="btn btn-outline-danger btn-sm">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="container py-5">
+  <div class="card shadow-sm border-0 p-4">
+    <h2 class="mb-3" id="bookTitle">Book Title</h2>
+    <p><strong>Author:</strong> <span id="bookAuthor"></span></p>
+    <p><strong>Category:</strong> <span id="bookCategory"></span></p>
+    <p><strong>Published Year:</strong> <span id="bookYear"></span></p>
+    <p><strong>Quantity Available:</strong> <span id="bookQuantity"></span></p>
+    <p><strong>Description:</strong></p>
+    <p id="bookDescription"></p>
+    <a href="browse-books.html" class="btn btn-primary mt-3">Back to Browse</a>
+  </div>
+</main>
+
+<footer class="py-3 bg-white border-top mt-4">
+  <div class="container text-center small text-muted">
+    © <span id="year"></span> LibraryTech — Book Details
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// Get book index from URL query ?index=0
+const params = new URLSearchParams(window.location.search);
+const index = params.get('index');
+
+const books = JSON.parse(localStorage.getItem('books') || '[]');
+
+if(index !== null && books[index]){
+  const book = books[index];
+  document.getElementById('bookTitle').textContent = book.title;
+  document.getElementById('bookAuthor').textContent = book.author;
+  document.getElementById('bookCategory').textContent = book.category;
+  document.getElementById('bookYear').textContent = book.year;
+  document.getElementById('bookQuantity').textContent = book.quantity;
+  document.getElementById('bookDescription').textContent = book.description;
+} else {
+  document.getElementById('bookTitle').textContent = "Book not found";
+}
+</script>
+</body>
+</html>
